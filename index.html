@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Pixel Love Quest</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+    :root {
+      --bg: #ffccd5;
+      --stud: #ffb3c1;
+      --dark: #121212;
+      --lego-red: #e63946;
+      --lego-green: #2a9d8f;
+      --pink: #ff4d6d;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image: 
+        radial-gradient(var(--stud) 20%, transparent 20%),
+        radial-gradient(var(--stud) 20%, transparent 20%);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      font-family: 'Press Start 2P', monospace;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .banner {
+      position: absolute;
+      top: 20px;
+      background: #ffffff;
+      border: 4px solid var(--dark);
+      padding: 10px 16px;
+      font-size: 11px;
+      box-shadow: 4px 4px 0 var(--dark);
+      text-align: center;
+      line-height: 1.6;
+      z-index: 10;
+    }
+
+    #game-stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12%;
+    }
+
+    #bow-container {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #bow {
+      font-size: 50px;
+      transform: rotate(-45deg);
+      pointer-events: none;
+    }
+
+    #arrow {
+      position: absolute;
+      font-size: 38px;
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.1s;
+      z-index: 20;
+    }
+
+    #target-envelope {
+      width: 80px;
+      height: 60px;
+      background: #ffffff;
+      border: 5px solid var(--dark);
+      box-shadow: 6px 6px 0 var(--dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      animation: floatEnvelope 2s infinite ease-in-out;
+      cursor: pointer;
+      position: relative;
+    }
+
+    @keyframes floatEnvelope {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-16px); }
+    }
+
+    .arrow-flying {
+      transition: all 0.45s cubic-bezier(0.12, 0.74, 0.35, 1) !important;
+      position: fixed !important;
+      left: calc(88vw - 110px) !important;
+      top: 50% !important;
+      transform: translateY(-50%) rotate(0deg) scale(1.3) !important;
+    }
+
+    #modal {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.7);
+      background: #fff;
+      border: 6px solid var(--dark);
+      box-shadow: 10px 10px 0 var(--dark);
+      padding: 24px 18px;
+      width: 90%;
+      max-width: 370px;
+      text-align: center;
+      z-index: 100;
+      opacity: 0;
+      transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    #modal.active {
+      display: block;
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .pixel-cat {
+      width: 10px;
+      height: 10px;
+      margin: 15px auto 45px auto;
+      background: var(--dark);
+      box-shadow:
+        -20px -20px 0 var(--dark), 20px -20px 0 var(--dark),
+        -10px -10px 0 var(--dark), 10px -10px 0 var(--dark), 0 -10px 0 var(--dark),
+        -20px 0 0 var(--dark), -10px 0 0 var(--dark), 10px 0 0 var(--dark), 20px 0 0 var(--dark),
+        -20px 10px 0 var(--dark), 20px 10px 0 var(--dark),
+        -10px 10px 0 #55ff55, 10px 10px 0 #55ff55,
+        0 20px 0 var(--pink),
+        -20px 20px 0 var(--dark), -10px 20px 0 var(--dark), 10px 20px 0 var(--dark), 20px 20px 0 var(--dark),
+        -10px 30px 0 var(--dark), 0 30px 0 var(--dark), 10px 30px 0 var(--dark),
+        -20px 40px 0 var(--dark), -10px 40px 0 var(--dark), 0 40px 0 var(--dark), 10px 40px 0 var(--dark), 20px 40px 0 var(--dark);
+    }
+
+    .modal-msg {
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 25px;
+      color: var(--dark);
+      min-height: 40px;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+      min-height: 75px;
+      position: relative;
+    }
+
+    .pixel-btn {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 13px;
+      padding: 12px 18px;
+      border: 4px solid var(--dark);
+      box-shadow: 4px 4px 0 var(--dark);
+      cursor: pointer;
+      transition: transform 0.15s ease-out;
+    }
+
+    .pixel-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--dark);
+    }
+
+    #yes-btn {
+      background: var(--lego-green);
+      color: #fff;
+      z-index: 2;
+    }
+
+    #no-btn {
+      background: var(--lego-red);
+      color: #fff;
+      z-index: 1;
+      position: relative;
+    }
+
+    .particle {
+      position: fixed;
+      pointer-events: none;
+      font-size: 22px;
+      animation: explode 0.8s forwards ease-out;
+      z-index: 999;
+    }
+
+    @keyframes explode {
+      0% { transform: scale(1) translate(0, 0); opacity: 1; }
+      100% { transform: scale(0.3) translate(var(--x), var(--y)); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="banner">🏹 كليكي على السهم باش تلوحو! 🎯</div>
+
+  <div id="game-stage">
+    <div id="bow-container">
+      <div id="bow">🏹</div>
+      <div id="arrow" onclick="launchArrow()">💘</div>
+    </div>
+
+    <div id="target-envelope" onclick="launchArrow()">💌</div>
+  </div>
+
+  <div id="modal">
+    <div class="pixel-cat"></div>
+    <div class="modal-msg" id="dialog-text">Will you be my Valentine? 🐾</div>
+    <div class="actions">
+      <button class="pixel-btn" id="yes-btn" onclick="sayYes()">YES</button>
+      <button class="pixel-btn" id="no-btn" onclick="sayNo()">NO</button>
+    </div>
+  </div>
+
+  <script>
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(freq, type, duration) {
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    let isFired = false;
+    let yesScale = 1;
+    let noScale = 1;
+    let noAttempts = 0;
+
+    const phrases = [
+      "واش متأكدة؟ 🥺",
+      "فكري عاوتاني! 🐾",
+      "ماكاينش الهروب 😼",
+      "غير كليكي على YES ✨",
+      "صافي بقات غا YES! 💖"
+    ];
+
+    function spawnParticles(x, y) {
+      const items = ['💖', '✨', '🐾', '🌸', '🧱', '🟥'];
+      for (let i = 0; i < 20; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.innerText = items[Math.floor(Math.random() * items.length)];
+        p.style.left = x + 'px';
+        p.style.top = y + 'px';
+        p.style.setProperty('--x', (Math.random() * 260 - 130) + 'px');
+        p.style.setProperty('--y', (Math.random() * 260 - 130) + 'px');
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 800);
+      }
+    }
+
+    function launchArrow() {
+      if (isFired) return;
+      isFired = true;
+
+      playTone(520, 'square', 0.2);
+
+      const arrow = document.getElementById('arrow');
+      arrow.classList.add('arrow-flying');
+
+      const target = document.getElementById('target-envelope');
+
+      setTimeout(() => {
+        playTone(330, 'triangle', 0.3);
+        const rect = target.getBoundingClientRect();
+        spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        target.style.transform = 'scale(1.35) rotate(12deg)';
+      }, 420);
+
+      setTimeout(() => {
+        playTone(660, 'sine', 0.35);
+        document.getElementById('modal').classList.add('active');
+      }, 700);
+    }
+
+    function sayNo() {
+      noAttempts++;
+      playTone(220, 'sawtooth', 0.15);
+
+      yesScale += 0.35;
+      noScale -= 0.18;
+
+      const yesBtn = document.getElementById('yes-btn');
+      const noBtn = document.getElementById('no-btn');
+      const text = document.getElementById('dialog-text');
+
+      text.innerText = phrases[Math.min(noAttempts - 1, phrases.length - 1)];
+      yesBtn.style.transform = `scale(${yesScale})`;
+
+      const randX = (Math.random() - 0.5) * 80;
+      const randY = (Math.random() - 0.5) * 40;
+      noBtn.style.transform = `translate(${randX}px, ${randY}px) scale(${noScale})`;
+
+      if (noScale <= 0.25) {
+        noBtn.style.display = 'none';
+        text.innerText = "صافي مابقاتش NO! غير YES دابا 😹💖";
+      }
+    }
+
+    function sayYes() {
+      [523, 659, 783, 1046].forEach((f, i) => {
+        setTimeout(() => playTone(f, 'sine', 0.25), i * 120);
+      });
+
+      const modal = document.getElementById('modal');
+      const rect = modal.getBoundingClientRect();
+      spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+      // هنا الرسالة الجديدة "I love youuu"
+      document.getElementById('dialog-text').innerHTML = "I love youuu! 💖✨";
+      
+      document.getElementById('no-btn').style.display = 'none';
+
+      const yesBtn = document.getElementById('yes-btn');
+      yesBtn.style.transform = 'scale(1.1)';
+      yesBtn.innerText = "Forever 🐾";
+    }
+  </script>
+</body>
+    </html>
+    
